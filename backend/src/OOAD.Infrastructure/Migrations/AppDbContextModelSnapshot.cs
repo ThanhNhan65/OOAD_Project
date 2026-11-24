@@ -339,7 +339,7 @@ namespace OOAD.Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("Handled_By");
 
-                    b.Property<Guid>("ReportedBy")
+                    b.Property<Guid?>("ReportedBy")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("Reported_By");
 
@@ -1226,8 +1226,7 @@ namespace OOAD.Infrastructure.Migrations
                     b.HasOne("OOAD.Domain.Entities.Member", "Reporter")
                         .WithMany("ReportedIssues")
                         .HasForeignKey("ReportedBy")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Equipment");
 
