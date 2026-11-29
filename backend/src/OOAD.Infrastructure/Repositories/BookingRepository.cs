@@ -343,4 +343,22 @@ public class BookingRepository : IBookingRepository
             .Where(b => b.Type != BookingType.Class && b.Availability != null)
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<bool> HasAnyBookingForAvailabilityAsync(
+        Guid availabilityId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.Bookings
+            .AsNoTracking()
+            .AnyAsync(b => b.AvailabilityId == availabilityId, cancellationToken);
+    }
+
+    public async Task<bool> HasAnyBookingForClassSessionAsync(
+        Guid classSessionId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.Bookings
+            .AsNoTracking()
+            .AnyAsync(b => b.ClassSessionId == classSessionId, cancellationToken);
+    }
 }

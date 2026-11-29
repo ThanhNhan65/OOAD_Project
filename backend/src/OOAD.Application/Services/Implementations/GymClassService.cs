@@ -201,10 +201,10 @@ public class GymClassService : IGymClassService
 
         foreach (var fs in futureSessions)
         {
-            var hasActiveSeats = await _bookingRepository.CountConfirmedSeatsAsync(fs.Id, cancellationToken) > 0;
+            var hasAnyBooking = await _bookingRepository.HasAnyBookingForClassSessionAsync(fs.Id, cancellationToken);
             var hasWaitlist = (await _waitlistEntryRepository.GetWaitingBySessionOrderedAsync(fs.Id, cancellationToken)).Count > 0;
 
-            if (!hasActiveSeats && !hasWaitlist && (request.RegenerateFutureSessions || scheduleChanged))
+            if (!hasAnyBooking && !hasWaitlist && (request.RegenerateFutureSessions || scheduleChanged))
             {
                 _classSessionRepository.Delete(fs);
                 gymClass.Sessions.Remove(fs);

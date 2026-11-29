@@ -5,7 +5,7 @@ namespace OOAD.Application.Validators;
 
 public class IssueCardRequestValidator : AbstractValidator<IssueCardRequest>
 {
-    private static readonly string[] AllowedPreviousStatuses = ["LOCKED", "LOST"];
+    private static readonly string[] AllowedPreviousStatuses = ["LOCKED", "LOST", "REPLACED"];
 
     public IssueCardRequestValidator()
     {
@@ -14,8 +14,8 @@ public class IssueCardRequestValidator : AbstractValidator<IssueCardRequest>
 
         RuleFor(x => x.PreviousCardStatus)
             .MaximumLength(30).WithMessage("Trạng thái thẻ cũ tối đa 30 ký tự.")
-            .Must(s => AllowedPreviousStatuses.Contains(s!.Trim(), StringComparer.OrdinalIgnoreCase))
-            .WithMessage("Trạng thái thẻ cũ chỉ chấp nhận LOCKED hoặc LOST.")
+            .Must(s => !string.IsNullOrWhiteSpace(s) && AllowedPreviousStatuses.Contains(s.Trim(), StringComparer.OrdinalIgnoreCase))
+            .WithMessage("Trạng thái thẻ cũ chỉ chấp nhận LOCKED, LOST hoặc REPLACED.")
             .When(x => !string.IsNullOrWhiteSpace(x.PreviousCardStatus));
 
         RuleFor(x => x.Reason)
@@ -33,7 +33,7 @@ public class UpdateCardStatusRequestValidator : AbstractValidator<UpdateCardStat
         RuleFor(x => x.Status)
             .NotEmpty().WithMessage("Trạng thái thẻ (Status) là bắt buộc (ACTIVE, LOCKED hoặc LOST).")
             .MaximumLength(30).WithMessage("Trạng thái thẻ tối đa 30 ký tự.")
-            .Must(s => AllowedStatuses.Contains(s.Trim(), StringComparer.OrdinalIgnoreCase))
+            .Must(s => !string.IsNullOrWhiteSpace(s) && AllowedStatuses.Contains(s.Trim(), StringComparer.OrdinalIgnoreCase))
             .WithMessage("Trạng thái thẻ chỉ chấp nhận ACTIVE, LOCKED hoặc LOST.");
 
         RuleFor(x => x.Reason)

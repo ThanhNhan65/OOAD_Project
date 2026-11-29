@@ -152,18 +152,15 @@ export function MemberProgress() {
   const [loading, setLoading] = useState(false);
 
   const handleDeleteMeasurement = async (id: string) => {
-    if (getAuthToken() && apiMeasurements !== null) {
+    if (getAuthToken()) {
       try {
         await bodyMeasurementsApi.deleteMeasurement(id);
         toast('Đã xóa bản ghi mốc đo', 'success');
         await fetchMeasurements();
-        return;
       } catch (err) {
-        if (!isApiNetworkError(err)) {
-          toast((err as Error).message, 'error');
-          return;
-        }
+        toast((err as Error).message || 'Không thể xóa bản ghi mốc đo', 'error');
       }
+      return;
     }
     act((d) => {
       d.bodyMetrics = d.bodyMetrics.filter((x) => x.id !== id);
@@ -1026,7 +1023,11 @@ function MetricModal({
       toast('Đã lưu mốc đo chỉ số cơ thể thành công', 'success');
       onSaved?.();
       onClose();
-    } catch {
+    } catch (err) {
+      if (getAuthToken() || !isApiNetworkError(err)) {
+        toast((err as Error).message || 'Không thể lưu mốc đo chỉ số cơ thể', 'error');
+        return;
+      }
       const r = act((d) => {
         d.bodyMetrics.push({
           id: genId('bm'),
@@ -1426,8 +1427,8 @@ export function MemberEquipment() {
   }, [loadData]);
 
   const mine = useMemo(
-    () => reports.filter((r) => !r.reporterId || r.reporterId === user?.id),
-    [reports, user?.id]
+    () => reports.filter((r) => !r.reporterId || r.reporterId === user?.memberId || r.reporterId === user?.id),
+    [reports, user?.memberId, user?.id]
   );
 
   const eqs = useMemo(
@@ -1555,7 +1556,7 @@ export function MemberEquipment() {
                           <div key={i} className="row small" style={{ alignItems: 'flex-start' }}>
                             <span style={{ width: 8, height: 8, borderRadius: 4, marginTop: 6, background: 'var(--primary-2)', flexShrink: 0 }} />
                             <div>
-                              <b>{uText}</b> · <span className="dim">{fmtDateTime(u.at)} {u.by ? `· ${L.userById(db, u.by)?.fullName ?? u.by}` : ''}</span>
+                              <b>{uText}</b> · <span className="dim">{fmtDateTime(u.at)} {u.byName || u.by ? `· ${u.byName ?? L.userById(db, u.by)?.fullName ?? 'Nhân viên'}` : ''}</span>
                               <div className="muted">{u.note}</div>
                             </div>
                           </div>

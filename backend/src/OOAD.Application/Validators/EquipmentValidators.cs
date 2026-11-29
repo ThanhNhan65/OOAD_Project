@@ -32,7 +32,7 @@ public class UpdateEquipmentStatusDtoValidator : AbstractValidator<UpdateEquipme
         RuleFor(x => x.Status)
             .NotEmpty().WithMessage("Trạng thái thiết bị không được để trống.")
             .MaximumLength(50).WithMessage("Trạng thái thiết bị tối đa 50 ký tự.")
-            .Must(s => AllowedStatuses.Contains(s.Trim(), StringComparer.OrdinalIgnoreCase))
+            .Must(s => !string.IsNullOrWhiteSpace(s) && AllowedStatuses.Contains(s.Trim(), StringComparer.OrdinalIgnoreCase))
             .WithMessage("Trạng thái thiết bị không hợp lệ.");
     }
 }
@@ -62,7 +62,7 @@ public class UpdateReportStatusDtoValidator : AbstractValidator<UpdateReportStat
         RuleFor(x => x.Status)
             .NotEmpty().WithMessage("Trạng thái xử lý sự cố không được để trống.")
             .MaximumLength(50).WithMessage("Trạng thái sự cố tối đa 50 ký tự.")
-            .Must(s => AllowedStatuses.Contains(s.Trim(), StringComparer.OrdinalIgnoreCase))
+            .Must(s => !string.IsNullOrWhiteSpace(s) && AllowedStatuses.Contains(s.Trim(), StringComparer.OrdinalIgnoreCase))
             .WithMessage("Trạng thái xử lý sự cố không hợp lệ.");
 
         RuleFor(x => x.Note)

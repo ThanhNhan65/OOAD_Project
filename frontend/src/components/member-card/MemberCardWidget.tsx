@@ -91,7 +91,9 @@ export function MemberCardWidget({
   const historyCards = displayCard.allCards ?? [];
 
   const copyCardCode = () => {
-    navigator.clipboard.writeText(cardCode);
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(cardCode).catch(() => {});
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

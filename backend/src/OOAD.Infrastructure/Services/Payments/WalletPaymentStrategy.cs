@@ -134,26 +134,38 @@ public class WalletPaymentStrategy : IPaymentStrategy
             { "mac", mac }
         });
 
-        var res = await _httpClient.PostAsync(queryUrl, form, ct);
-        var jsonRes = await res.Content.ReadAsStringAsync(ct);
-        using var doc = JsonDocument.Parse(jsonRes);
-
-        var returnCode = doc.RootElement.TryGetProperty("return_code", out var rcEl) ? rcEl.GetInt32() : 0;
-        var subCode = doc.RootElement.TryGetProperty("sub_return_code", out var scEl) ? scEl.GetInt32() : 0;
-        var retMsg = doc.RootElement.TryGetProperty("return_message", out var msgEl)
-            ? (msgEl.GetString() ?? string.Empty)
-            : string.Empty;
-        var subMsg = doc.RootElement.TryGetProperty("sub_return_message", out var smEl) ? smEl.GetString() : null;
-        string? zpTransId = null;
-        if (doc.RootElement.TryGetProperty("zp_trans_id", out var zpEl))
+        try
         {
-            zpTransId = zpEl.ValueKind == JsonValueKind.Number
-                ? zpEl.GetInt64().ToString()
-                : zpEl.GetString();
-        }
+            var res = await _httpClient.PostAsync(queryUrl, form, ct);
+            var jsonRes = await res.Content.ReadAsStringAsync(ct);
+            if (!res.IsSuccessStatusCode)
+            {
+                return (0, (int)res.StatusCode, $"ZaloPay Sandbox trả về HTTP {(int)res.StatusCode}.", null);
+            }
 
-        var fullMessage = string.IsNullOrWhiteSpace(subMsg) ? retMsg : $"{retMsg} ({subMsg})";
-        return (returnCode, subCode, fullMessage, zpTransId);
+            using var doc = JsonDocument.Parse(jsonRes);
+
+            var returnCode = doc.RootElement.TryGetProperty("return_code", out var rcEl) ? rcEl.GetInt32() : 0;
+            var subCode = doc.RootElement.TryGetProperty("sub_return_code", out var scEl) ? scEl.GetInt32() : 0;
+            var retMsg = doc.RootElement.TryGetProperty("return_message", out var msgEl)
+                ? (msgEl.GetString() ?? string.Empty)
+                : string.Empty;
+            var subMsg = doc.RootElement.TryGetProperty("sub_return_message", out var smEl) ? smEl.GetString() : null;
+            string? zpTransId = null;
+            if (doc.RootElement.TryGetProperty("zp_trans_id", out var zpEl))
+            {
+                zpTransId = zpEl.ValueKind == JsonValueKind.Number
+                    ? zpEl.GetInt64().ToString()
+                    : zpEl.GetString();
+            }
+
+            var fullMessage = string.IsNullOrWhiteSpace(subMsg) ? retMsg : $"{retMsg} ({subMsg})";
+            return (returnCode, subCode, fullMessage, zpTransId);
+        }
+        catch (Exception ex)
+        {
+            return (0, 0, $"Không thể đối soát với ZaloPay Sandbox: {ex.Message}", null);
+        }
     }
 
     public bool VerifyZaloPayCallbackMac(string data, string reqMac)

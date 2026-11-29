@@ -77,15 +77,23 @@ public class ExceptionHandlingMiddleware
 
     private static Task HandleExceptionAsync(HttpContext context, Exception exception, bool isDevelopment)
     {
+        if (context.Response.HasStarted)
+        {
+            return Task.CompletedTask;
+        }
+
         context.Response.ContentType = "application/json";
 
+        var isAuthenticated = context.User.Identity?.IsAuthenticated == true;
         var (statusCode, message, type) = exception switch
         {
             NotFoundException notFoundEx => ((int)HttpStatusCode.NotFound, notFoundEx.Message, "NotFound"),
             ValidationException valEx => ((int)HttpStatusCode.BadRequest, valEx.Message, "Validation"),
             DomainException domainEx => ((int)HttpStatusCode.BadRequest, domainEx.Message, "DomainValidation"),
             KeyNotFoundException keyNotFoundEx => ((int)HttpStatusCode.NotFound, keyNotFoundEx.Message, "NotFound"),
-            UnauthorizedAccessException unauthEx => ((int)HttpStatusCode.Unauthorized, unauthEx.Message, "Unauthorized"),
+            UnauthorizedAccessException unauthEx => isAuthenticated
+                ? ((int)HttpStatusCode.Forbidden, unauthEx.Message, "Forbidden")
+                : ((int)HttpStatusCode.Unauthorized, unauthEx.Message, "Unauthorized"),
             _ => ((int)HttpStatusCode.InternalServerError, "Đã xảy ra lỗi từ phía máy chủ. Vui lòng thử lại sau.", "ServerError")
         };
 

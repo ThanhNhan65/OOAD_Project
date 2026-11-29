@@ -1,5 +1,6 @@
 const BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : 'http://localhost:5111/api');
 export const TOKEN_KEY = 'ooad_jwt_token';
+export const AUTH_EXPIRED_EVENT = 'ooad:auth-expired';
 
 export function getAuthToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -76,6 +77,9 @@ export async function request<T>(endpoint: string, options?: RequestInit): Promi
 
     if (response.status === 401 || (response.status === 403 && errorType === 'AccountLocked')) {
       setAuthToken(null);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
+      }
     }
 
     throw new Error(errorMessage || `API Error [${response.status}]`);

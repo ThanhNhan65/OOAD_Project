@@ -144,22 +144,34 @@ public class MembershipSubscriptionService : IMembershipSubscriptionService
         plan.PlanType = normalizedType;
         plan.PtSessions = Math.Max(0, request.PtSessions);
 
-        // Đồng bộ lại PlanBranches
-        if (plan.PlanBranches.Count > 0)
+        // Đồng bộ lại PlanBranches theo dạng diff để tránh trùng khóa kép (PlanId, BranchId) trong ChangeTracker
+        if (request.IsAllBranches)
         {
-            _membershipPlanRepository.RemovePlanBranches(plan.PlanBranches);
+            if (plan.PlanBranches.Count > 0)
+            {
+                _membershipPlanRepository.RemovePlanBranches(plan.PlanBranches.ToList());
+            }
         }
-
-        if (!request.IsAllBranches)
+        else
         {
-            var validBranchIds = await ResolveValidBranchIdsAsync(request.BranchIds, cancellationToken);
+            var validBranchIds = (await ResolveValidBranchIdsAsync(request.BranchIds, cancellationToken)).ToHashSet();
+            var toRemove = plan.PlanBranches.Where(pb => !validBranchIds.Contains(pb.BranchId)).ToList();
+            if (toRemove.Count > 0)
+            {
+                _membershipPlanRepository.RemovePlanBranches(toRemove);
+            }
+
+            var existingBranchIds = plan.PlanBranches.Select(pb => pb.BranchId).ToHashSet();
             foreach (var bid in validBranchIds)
             {
-                await _membershipPlanRepository.AddPlanBranchAsync(new PlanBranch
+                if (!existingBranchIds.Contains(bid))
                 {
-                    PlanId = plan.Id,
-                    BranchId = bid
-                }, cancellationToken);
+                    await _membershipPlanRepository.AddPlanBranchAsync(new PlanBranch
+                    {
+                        PlanId = plan.Id,
+                        BranchId = bid
+                    }, cancellationToken);
+                }
             }
         }
 

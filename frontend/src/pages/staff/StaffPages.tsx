@@ -1225,7 +1225,7 @@ export function EquipmentManage() {
                       <tr key={r.id}>
                         <td><b>{e?.name ?? 'Thiết bị'}</b><div className="small dim">{e?.code}</div></td>
                         <td className="small">{branchName(r.branchId ?? e?.branchId)}</td>
-                        <td className="small">{L.userById(db, r.reporterId)?.fullName ?? r.reporterId ?? '—'}</td>
+                        <td className="small">{r.reporterName ?? L.userById(db, r.reporterId)?.fullName ?? 'Hội viên'}</td>
                         <td className="small muted" style={{ maxWidth: 260 }}>
                           {r.description}
                           {lastNote && lastNote !== r.description && <div className="dim">{lastNote}</div>}
@@ -1555,6 +1555,8 @@ export function StaffMembers() {
             {apiMode ? (
               apiMembers.map((u) => {
                 const isLocked = u.userStatus === 'LOCKED';
+                const cardSt = (u.cardStatus || 'ACTIVE').toUpperCase();
+                const cardColor = cardSt === 'ACTIVE' ? 'green' : cardSt === 'LOCKED' ? 'amber' : 'red';
                 const msSt = u.membershipStatus?.toLowerCase();
                 const msColor = msSt === 'active' ? 'green' : msSt === 'frozen' ? 'purple' : msSt === 'pending' ? 'amber' : 'gray';
                 return (
@@ -1568,7 +1570,7 @@ export function StaffMembers() {
                     <td>
                       <div className="row" style={{ gap: 6 }}>
                         <span style={{ fontFamily: 'monospace', fontWeight: 700 }}>{u.cardCode || '—'}</span>
-                        {u.cardCode && <Badge color={isLocked ? 'red' : 'green'}>{isLocked ? 'LOCKED' : 'ACTIVE'}</Badge>}
+                        {u.cardCode && <Badge color={cardColor}>{cardSt}</Badge>}
                       </div>
                     </td>
                     <td className="small"><div>{u.phone || '—'}</div><div className="dim">{u.email}</div></td>
