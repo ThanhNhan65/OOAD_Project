@@ -30,15 +30,19 @@ export const cbLabel: Record<ClassBookingStatus, L> = {
   auto_cancelled: ['Hủy tự động', 'purple'],
 };
 
-export const ptbLabel: Record<PTBookingStatus, L> = {
+export const ptbLabel: Record<PTBookingStatus | string, L> = {
   pending: ['Chờ HLV xác nhận', 'amber'],
   confirmed: ['Đã xác nhận', 'green'],
   rejected: ['Bị từ chối', 'red'],
   cancelled: ['Đã hủy', 'gray'],
   late_cancelled: ['Hủy quá hạn', 'red'],
+  latecancelled: ['Hủy quá hạn', 'red'],
   completed: ['Hoàn thành', 'blue'],
+  attended: ['Hoàn thành', 'blue'],
   no_show: ['Vắng mặt', 'red'],
+  noshow: ['Vắng mặt', 'red'],
   auto_cancelled: ['Hủy tự động', 'purple'],
+  autocancelled: ['Hủy tự động', 'purple'],
 };
 
 export const eqLabel: Record<EquipmentStatus, L> = {

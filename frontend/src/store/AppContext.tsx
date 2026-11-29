@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { DB, User } from '../types';
-import { getAuthToken, setAuthToken } from '../api/apiClient';
+import { AUTH_EXPIRED_EVENT, getAuthToken, setAuthToken } from '../api/apiClient';
 import { userService } from '../api/user.service';
 import type { ApiUserDto } from '../api/auth.service';
 
@@ -154,6 +154,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  useEffect(() => {
+    const handleAuthExpired = () => {
+      localStorage.removeItem(API_USER_KEY);
+      setUser(null);
+    };
+    window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
   }, []);
 
   const toggleTheme = useCallback(() => {

@@ -47,7 +47,7 @@ public class CardPaymentStrategy : IPaymentStrategy
         var vnNow = DateTime.UtcNow.AddHours(7);
         var createDate = vnNow.ToString("yyyyMMddHHmmss");
         var expireDate = vnNow.AddMinutes(15).ToString("yyyyMMddHHmmss");
-        var vnpParams = new SortedDictionary<string, string>
+        var vnpParams = new SortedDictionary<string, string>(StringComparer.Ordinal)
         {
             { "vnp_Version", "2.1.0" },
             { "vnp_Command", "pay" },
@@ -85,7 +85,7 @@ public class CardPaymentStrategy : IPaymentStrategy
         if (!queryParams.TryGetValue("vnp_SecureHash", out var vnpSecureHash))
             return false;
 
-        var cleanParams = new SortedDictionary<string, string>();
+        var cleanParams = new SortedDictionary<string, string>(StringComparer.Ordinal);
         foreach (var (k, v) in queryParams)
         {
             if (k.StartsWith("vnp_") && k != "vnp_SecureHash" && k != "vnp_SecureHashType")

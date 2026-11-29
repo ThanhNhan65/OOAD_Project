@@ -70,4 +70,10 @@ public interface IBookingRepository
         CancellationToken cancellationToken = default);
     Task<IReadOnlyList<Booking>> GetAllPtBookingsWithAvailabilityAsync(
         CancellationToken cancellationToken = default);
+    Task<bool> HasAnyBookingForAvailabilityAsync(
+        Guid availabilityId,
+        CancellationToken cancellationToken = default);
+    Task<bool> HasAnyBookingForClassSessionAsync(
+        Guid classSessionId,
+        CancellationToken cancellationToken = default);
 }

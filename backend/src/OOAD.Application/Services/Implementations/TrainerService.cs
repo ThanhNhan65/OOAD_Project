@@ -161,6 +161,9 @@ public class TrainerService : ITrainerService
         if (availability.IsBooked)
             throw new ValidationException("Không thể xóa khung giờ đã có học viên đặt lịch.");
 
+        if (await _bookingRepository.HasAnyBookingForAvailabilityAsync(availability.Id, cancellationToken))
+            throw new ValidationException("Không thể xóa khung giờ này vì đã có lịch sử đặt hẹn liên quan.");
+
         _availabilityRepository.Delete(availability);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
     }

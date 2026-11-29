@@ -239,9 +239,11 @@ public class EquipmentService : IEquipmentService
                 l.CreatedAt,
                 l.StaffId,
                 l.Note,
-                ToFrontendReportStatus(l.StatusAfter)
+                ToFrontendReportStatus(l.StatusAfter),
+                l.Staff?.User?.FullName
             ))
-            .ToList()
+            .ToList(),
+        i.Reporter?.User?.FullName ?? i.Handler?.User?.FullName
     );
 
     private static string ToFrontendEquipmentStatus(EquipmentStatus s) => s switch

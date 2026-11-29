@@ -34,7 +34,7 @@ public class CreateUpdateMembershipPlanRequestValidator : AbstractValidator<Crea
         RuleFor(x => x.PlanType)
             .NotEmpty().WithMessage("Loại gói tập không được để trống.")
             .MaximumLength(50).WithMessage("Loại gói tập tối đa 50 ký tự.")
-            .Must(t => AllowedPlanTypes.Contains(t.Trim(), StringComparer.OrdinalIgnoreCase))
+            .Must(t => !string.IsNullOrWhiteSpace(t) && AllowedPlanTypes.Contains(t.Trim(), StringComparer.OrdinalIgnoreCase))
             .WithMessage("Loại gói tập phải là MEMBERSHIP hoặc PT.");
 
         RuleFor(x => x.PtSessions)

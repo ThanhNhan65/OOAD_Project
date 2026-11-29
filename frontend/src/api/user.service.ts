@@ -38,6 +38,7 @@ export interface ApiMemberDto {
   email: string;
   phone?: string;
   cardCode?: string;
+  cardStatus?: 'ACTIVE' | 'LOCKED' | 'LOST' | string;
   address?: string;
   dateOfBirth?: string;
   gender?: string;

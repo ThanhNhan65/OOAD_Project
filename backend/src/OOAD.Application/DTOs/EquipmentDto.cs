@@ -24,7 +24,8 @@ public record EquipmentReportUpdateDto(
     DateTime At,
     Guid By,
     string Note,
-    string Status
+    string Status,
+    string? ByName = null
 );
 
 public record EquipmentReportDto(
@@ -35,7 +36,8 @@ public record EquipmentReportDto(
     string Description,
     string Status,
     DateTime CreatedAt,
-    List<EquipmentReportUpdateDto> Updates
+    List<EquipmentReportUpdateDto> Updates,
+    string? ReporterName = null
 );
 
 public record CreateEquipmentReportDto(

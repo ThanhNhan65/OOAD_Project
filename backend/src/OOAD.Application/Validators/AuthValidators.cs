@@ -36,12 +36,12 @@ public class RegisterRequestValidator : AbstractValidator<RegisterRequest>
 
         RuleFor(x => x.Role)
             .NotEmpty().WithMessage("Vai trò đăng ký là bắt buộc.")
-            .Must(r => AllowedRoles.Contains(r.Trim(), StringComparer.OrdinalIgnoreCase))
+            .Must(r => !string.IsNullOrWhiteSpace(r) && AllowedRoles.Contains(r.Trim(), StringComparer.OrdinalIgnoreCase))
             .WithMessage("Chỉ cho phép đăng ký vai trò MEMBER hoặc TRAINER.");
 
         RuleFor(x => x.BranchId)
             .NotEmpty().WithMessage("Huấn luyện viên bắt buộc phải chọn chi nhánh làm việc.")
-            .When(x => x.Role.Trim().Equals("TRAINER", StringComparison.OrdinalIgnoreCase));
+            .When(x => !string.IsNullOrWhiteSpace(x.Role) && x.Role.Trim().Equals("TRAINER", StringComparison.OrdinalIgnoreCase));
 
         RuleFor(x => x.ExperienceYears)
             .GreaterThanOrEqualTo(0).WithMessage("Số năm kinh nghiệm không được âm.");
@@ -128,12 +128,12 @@ public class CreateStaffRequestValidator : AbstractValidator<CreateStaffRequest>
 
         RuleFor(x => x.Role)
             .NotEmpty().WithMessage("Vai trò là bắt buộc.")
-            .Must(r => AllowedStaffRoles.Contains(r.Trim(), StringComparer.OrdinalIgnoreCase))
+            .Must(r => !string.IsNullOrWhiteSpace(r) && AllowedStaffRoles.Contains(r.Trim(), StringComparer.OrdinalIgnoreCase))
             .WithMessage("Vai trò phải là STAFF, RECEPTIONIST, TRAINER hoặc ADMIN.");
 
         RuleFor(x => x.BranchId)
             .NotEmpty().WithMessage("Vui lòng chọn chi nhánh trực thuộc.")
-            .When(x => !x.Role.Trim().Equals("ADMIN", StringComparison.OrdinalIgnoreCase));
+            .When(x => !string.IsNullOrWhiteSpace(x.Role) && !x.Role.Trim().Equals("ADMIN", StringComparison.OrdinalIgnoreCase));
 
         RuleFor(x => x.Password)
             .MinimumLength(6).WithMessage("Mật khẩu phải có ít nhất 6 ký tự.")

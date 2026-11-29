@@ -46,9 +46,11 @@ public class EquipmentIssueRepository : IEquipmentIssueRepository
         CancellationToken cancellationToken = default)
     {
         var query = _context.EquipmentIssues
-            .AsNoTracking()
+            .AsNoTrackingWithIdentityResolution()
             .Include(i => i.Equipment)
-            .Include(i => i.Logs)
+            .Include(i => i.Reporter).ThenInclude(m => m!.User)
+            .Include(i => i.Handler).ThenInclude(s => s!.User)
+            .Include(i => i.Logs).ThenInclude(l => l.Staff).ThenInclude(s => s.User)
             .AsQueryable();
 
         if (equipmentId.HasValue)
@@ -66,8 +68,9 @@ public class EquipmentIssueRepository : IEquipmentIssueRepository
     {
         return await _context.EquipmentIssues
             .Include(i => i.Equipment)
-            .Include(i => i.Reporter)
-            .Include(i => i.Logs)
+            .Include(i => i.Reporter).ThenInclude(m => m!.User)
+            .Include(i => i.Handler).ThenInclude(s => s!.User)
+            .Include(i => i.Logs).ThenInclude(l => l.Staff).ThenInclude(s => s.User)
             .FirstOrDefaultAsync(i => i.Id == id, cancellationToken);
     }
 

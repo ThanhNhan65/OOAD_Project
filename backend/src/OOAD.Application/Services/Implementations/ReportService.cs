@@ -74,7 +74,10 @@ public class ReportService : IReportService
             : (await _memberRepository.GetAllIdsAsync(cancellationToken)).ToHashSet();
 
         bool ActiveOn(Guid memberId, DateTime date) =>
-            memberships.Any(m => m.MemberId == memberId && m.StartDate.Date <= date && date <= m.EndDate.Date);
+            memberships.Any(m => m.MemberId == memberId
+                && (m.Status == MembershipStatus.Active || m.Status == MembershipStatus.Frozen)
+                && m.StartDate.Date <= date
+                && date <= m.EndDate.Date);
 
         var activeMembersNow = memberIds.Count(id => ActiveOn(id, today));
 
@@ -125,7 +128,7 @@ public class ReportService : IReportService
         }).ToList();
 
         // 5. Cơ cấu gói đang hoạt động
-        var activeMs = memberships.Where(m => m.StartDate.Date <= today && today <= m.EndDate.Date).ToList();
+        var activeMs = memberships.Where(m => m.Status == MembershipStatus.Active && m.StartDate.Date <= today && today <= m.EndDate.Date).ToList();
         var planUsage = activeMs
             .GroupBy(m => m.Plan.Name)
             .Select((g, idx) => new PlanUsageDto(g.Key, g.Count(), Palette[idx % Palette.Length]))
@@ -155,7 +158,7 @@ public class ReportService : IReportService
 
         var hours = Enumerable.Range(5, 18).Select(h => new HourlyCheckinDto(
             $"{h}h",
-            filteredCheckins.Count(c => c.CheckInAt.ToLocalTime().Hour == h)
+            filteredCheckins.Count(c => c.CheckInAt.AddHours(7).Hour == h)
         )).ToList();
 
         // 7. Lớp học
@@ -200,8 +203,8 @@ public class ReportService : IReportService
         var trainerReports = trainers.Select(t =>
         {
             var pt = ptBookings.Where(b => b.Availability!.TrainerId == t.Id).ToList();
-            var done = pt.Count(b => b.Status.ToString().Equals("Completed", StringComparison.OrdinalIgnoreCase));
-            var noShow = pt.Count(b => b.Status.ToString().Equals("NoShow", StringComparison.OrdinalIgnoreCase));
+            var done = pt.Count(b => b.Status == BookingStatus.Attended);
+            var noShow = pt.Count(b => b.Status == BookingStatus.NoShow);
             var rejected = pt.Count(b => b.Status == BookingStatus.Rejected || b.Status == BookingStatus.Cancelled);
             var clsCount = sessions.Count(s => s.TrainerId == t.Id);
             var rv = reviews.Where(r => r.TrainerId == t.Id).ToList();
